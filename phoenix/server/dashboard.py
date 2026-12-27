@@ -641,6 +641,8 @@ def create_app() -> FastAPI:
     async def update_app_config(name: str, request: Request):
         _require_id(name, "app name")
         body = await request.json()
+        if name == "wifi_qr" and body:
+            raise HTTPException(status_code=400, detail="Configure wifi_qr with PHOENIX_WIFI_* on the host")
         try:
             validated = validate_pixlet_config_keys(body)
         except ValueError as exc:

@@ -61,6 +61,15 @@ def test_device_rotation_is_independent(client):
     assert client.get("/api/apps/clock").json()["name"] == "clock"
 
 
+def test_wifi_qr_rejects_client_secrets(client):
+    client.post("/api/apps/wifi_qr/add")
+    assert client.get("/api/apps/wifi_qr/schema").json() == []
+    response = client.put("/api/apps/wifi_qr/config", json={"password": "demo-secret"})
+    assert response.status_code == 400
+    assert "demo-secret" not in response.text
+    assert client.get("/api/apps/wifi_qr").json()["pixlet_config"] == {}
+
+
 def test_per_device_config_and_priority(client):
     client.post("/api/devices", json={"id": "apollo", "name": "Apollo", "backend": "wled"})
 
