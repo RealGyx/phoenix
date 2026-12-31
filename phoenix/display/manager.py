@@ -449,8 +449,12 @@ class DisplayManager:
         out = DATA_DIR / "output"
         try:
             out.mkdir(parents=True, exist_ok=True)
+            # A live app may never produce a frame (e.g. audio on web).
+            # Never relabel the previous app's image as a live preview.
+            (out / "current_display.webp").unlink(missing_ok=True)
             (out / "current_app.txt").write_text(name)
             if self.device_id:
+                current_display_file(self.device_id).unlink(missing_ok=True)
                 current_app_file(self.device_id).write_text(name)
         except Exception:
             pass

@@ -484,3 +484,15 @@ def test_wifi_qr_requires_global_enable_and_clears_outputs(client, tmp_path, mon
     assert all(p.exists() for p in outputs)
     assert client.delete(url).status_code == 200
     assert not any(p.exists() for p in outputs)
+
+
+def test_stale_metadata_cannot_enable_deleted_wifi(client):
+    from phoenix.db import AppDatabase
+
+    client.post("/api/apps/wifi_qr/add")
+    client.delete("/api/apps/wifi_qr")
+    assert client.put("/api/reorder", json={"order": ["wifi_qr"]}).status_code == 200
+    db = AppDatabase()
+    assert db.get("wifi_qr") is None
+    assert not db.upsert("wifi_qr", sort_order=-1).enabled
+    assert "error" in client.post("/api/apps/wifi_qr/preview").json()

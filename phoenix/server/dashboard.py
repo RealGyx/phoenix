@@ -479,8 +479,10 @@ def create_app() -> FastAPI:
             get_device_db().reorder(device, names)
             return {"ok": True}
         svc = get_svc()
+        known = {app.name for app in svc.list_apps()}
         for i, name in enumerate(names):
-            svc.app_db.upsert(name, sort_order=i)
+            if name in known:
+                svc.app_db.update(name, sort_order=i)
         return {"ok": True}
 
     @app.get("/api/apps/{name}")
