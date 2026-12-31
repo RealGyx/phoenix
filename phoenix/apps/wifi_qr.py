@@ -1,12 +1,10 @@
 """Display a locally generated guest Wi-Fi QR code."""
 
-from functools import partial
 from pathlib import Path
 
 import segno
 from PIL import Image, ImageDraw
 
-from phoenix.models import PreparedRender
 from phoenix.panel_render import FONT_3X5, FONT_5X7, draw_text, measure_text
 from phoenix.settings import Settings
 
@@ -67,11 +65,6 @@ def _frame(settings: Settings) -> Image.Image:
         x = (width - measure_text(label, FONT_3X5)[0]) // 2
         draw_text(image, x, height - (top + 5) // 2, label, (91, 206, 250))
     return image
-
-
-def prepare(settings: Settings, config: dict[str, str]) -> PreparedRender:
-    # Take the normal output lock, but never fingerprint credentials in SQLite.
-    return PreparedRender(None, partial(render, settings, config))
 
 
 def render(settings: Settings, config: dict[str, str], output: Path, output_large: Path) -> None:

@@ -18,7 +18,7 @@ def guest(monkeypatch):
 
 def test_wifi_escaping_and_no_secret_cache(guest):
     assert wifi_qr._payload(guest) == r'WIFI:T:WPA;S:Guest\;Test;P:demo\,pass\:\"\\;H:true;;'
-    assert wifi_qr.prepare(guest, {}).inputs is None
+    assert not hasattr(wifi_qr, "prepare")  # Never fingerprint credentials in the render cache.
     assert "demo" not in repr(guest)
     assert "wifi_password" not in guest.model_dump()
     assert "wifi_ssid" not in guest.model_dump()

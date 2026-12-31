@@ -252,10 +252,12 @@ The code is generated locally. If the panel cannot fit the code and its four-mod
 white border, use a larger panel or shorter guest credentials.
 
 **Treat the image like the password.** Anyone who can see the panel, dashboard
-preview (including bulk previews before adding the app), rendered files,
-screenshots or paired display copies can recover the credentials. Only configure
-this on trusted installations with a dedicated guest network. Disabling the app
-does not erase copies. Rotate guest credentials to revoke access.
+preview, rendered files, screenshots or paired display copies can recover the
+credentials. Only configure this on trusted installations with a dedicated guest
+network. Bulk previews skip this app. Individual previews and scheduled renders
+require it to be enabled globally, even if a panel has it enabled. Globally
+disabling or deleting it removes both local images. Copies on other devices may
+remain. Rotate guest credentials to revoke access.
 
 `procedural_planet` and `pixel_planet` share a planet library under
 `phoenix/data/planets/`. A scheduled applet refresh can pick another saved

@@ -457,6 +457,7 @@ def create_app() -> FastAPI:
             for p in APPS_DIR.glob(ext):
                 if p.stem not in known and not p.stem.startswith("__"):
                     names.add(p.stem)
+        names.discard("wifi_qr")
         available = sorted(names)
         results = []
         for name in available:
@@ -522,7 +523,7 @@ def create_app() -> FastAPI:
     @app.delete("/api/apps/{name}")
     async def delete_app(name: str):
         _require_id(name, "app name")
-        get_svc().app_db.delete(name)
+        get_svc().delete_app(name)
         return {"ok": True}
 
     @app.post("/api/apps/{name}/enable")
