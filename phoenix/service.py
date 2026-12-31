@@ -64,10 +64,16 @@ class PhoenixService:
 
     @staticmethod
     def _clear_wifi_outputs() -> None:
-        from phoenix.paths import output_path, output_path_large
+        from phoenix.paths import current_app_file, output_path, output_path_large
 
         output_path("wifi_qr").unlink(missing_ok=True)
         output_path_large("wifi_qr").unlink(missing_ok=True)
+        directory = current_app_file().parent
+        for marker in directory.glob("current_app*.txt"):
+            if marker.read_text().strip() == "wifi_qr":
+                suffix = marker.stem.removeprefix("current_app")
+                (directory / f"current_display{suffix}.webp").unlink(missing_ok=True)
+                marker.write_text("")
 
     def set_active(self, name: str, active: bool) -> AppConfig:
         return self.app_db.upsert(name, active=active)

@@ -289,7 +289,8 @@ def run_app(
     if name == "wifi_qr":
         # Serialize the opt-in check, output and health update with disable/delete.
         with _render_lock(name):
-            _run_app(name, settings, app_db, set())
+            if app_db.get(name) is not None:
+                _run_app(name, settings, app_db, set())
     else:
         _run_app(name, settings, app_db, device_enabled)
 
@@ -447,7 +448,10 @@ def _render_one(
         run_app(name, settings, app_db, device_enabled)
     except Exception as exc:
         logger.exception("[%s] Render failed", name)
-        _record_health(app_db, name, healthy=False, reason=str(exc), mark_updated=True)
+        # Wi-Fi health was recorded under the lock. A later upsert could
+        # recreate a deleted app with enabled=True.
+        if name != "wifi_qr":
+            _record_health(app_db, name, healthy=False, reason=str(exc), mark_updated=True)
 
 
 def run_all_apps(settings: Settings, app_db: AppDatabase) -> None:
